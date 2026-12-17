@@ -1,18 +1,56 @@
 
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function MusicPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
 
-  async function toggleMusic() {
+  useEffect(() => {
     const audio = audioRef.current;
-
     if (!audio) return;
 
-    if (playing) {
+    let started = false;
+
+    const removeListeners = () => {
+      window.removeEventListener("pointerdown", startMusic);
+      window.removeEventListener("keydown", startMusic);
+      window.removeEventListener("scroll", startMusic);
+      window.removeEventListener("touchstart", startMusic);
+    };
+
+    const startMusic = async () => {
+      if (started || !audio.paused) return;
+
+      try {
+        await audio.play();
+        started = true;
+        removeListeners();
+      } catch {
+        // Browser may block autoplay until user interaction.
+      }
+    };
+
+    // Attempt autoplay immediately.
+    void startMusic();
+
+    // Retry after visitor interaction.
+    window.addEventListener("pointerdown", startMusic);
+    window.addEventListener("keydown", startMusic);
+    window.addEventListener("scroll", startMusic, { passive: true });
+    window.addEventListener("touchstart", startMusic, { passive: true });
+
+    return () => {
+      removeListeners();
+    };
+  }, []);
+
+  async function toggleMusic() {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (!audio.paused) {
       audio.pause();
     } else {
       try {
@@ -25,12 +63,12 @@ export default function MusicPlayer() {
 
   return (
     <div className="flex items-center gap-3 rounded-full border border-zinc-800 bg-zinc-900/80 px-3 py-2 backdrop-blur-xl">
-
       <audio
         ref={audioRef}
-        src="/music/prateek-lofi-original.wav"
+        src="/music/synthwave-vocal-pop.mp3"
+        autoPlay
         loop
-        preload="none"
+        preload="auto"
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       />
@@ -43,8 +81,11 @@ export default function MusicPlayer() {
         <p className="text-xs font-medium text-zinc-200">
           Prateek's playlist
         </p>
+
         <p className="text-[10px] text-zinc-500">
-          {playing ? "Now playing · Lo-fi" : "Lo-fi soundtrack"}
+          {playing
+            ? "Now playing · Synthwave Vocal Pop"
+            : "Synthwave Vocal Pop"}
         </p>
       </div>
 
