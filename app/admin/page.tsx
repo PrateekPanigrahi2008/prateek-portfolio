@@ -1,7 +1,8 @@
-
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase-server";
 import AdminDashboardClient from "@/components/AdminDashboardClient";
+
+export const instant = false;
 
 const ADMIN_USER_ID = "6629943f-86c1-4fb1-9aed-8c7f14428eb0";
 

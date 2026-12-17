@@ -9,7 +9,7 @@ import ContributionGraph from "@/components/ContributionGraph";
 import BlogSection from "@/components/BlogSection";
 import TargetGame from "@/components/TargetGame";
 import { createClient } from "@/lib/supabase-server";
-
+export const instant = false;
 const SITE_URL = "https://prateekpanigrahi.cv";
 const OG_IMAGE = `${SITE_URL}/og-image.png`;
 const WHATSAPP_URL = "https://wa.me/917205436717";
